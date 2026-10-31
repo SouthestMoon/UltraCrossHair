@@ -45,10 +45,7 @@ namespace WidgetSampleCS
             if (file != null)
             {
                 setCrosshairImg(file);
-                ///缓存图片
-                StorageFolder localFolder = ApplicationData.Current.LocalFolder;
-                StorageFile imgCache = await localFolder.CreateFileAsync("imgCache.png", CreationCollisionOption.ReplaceExisting);
-                await file.CopyAndReplaceAsync(imgCache);
+                
             }
         }
 
@@ -119,6 +116,8 @@ namespace WidgetSampleCS
                     + message
                     + "\r\n");
             
+            step.Text = message.ToString();
+            
             
         }
 
@@ -140,7 +139,7 @@ namespace WidgetSampleCS
             }
         }
 
-        // Settings remain available when returning to the main view.
+        // 全局用户设置变量
         public int UserFov => (int)Math.Round(fovSlider.Value);
         public Windows.Foundation.Size UserScreenResolution
         {
@@ -157,18 +156,26 @@ namespace WidgetSampleCS
         public int UserMagnification => int.Parse(((ComboBoxItem)magnificationSelector.SelectedItem).Content.ToString());
         public int UserZeroingDistance => int.Parse(((ComboBoxItem)zeroingSelector.SelectedItem).Content.ToString());
 
+        //进设置界面
         private void settingsButton_Click(object sender, RoutedEventArgs e)
         {
             settingsPanel.Visibility = Visibility.Visible;
         }
 
+        //回初始页面
         private void SettingsBack_Click(object sender, RoutedEventArgs e)
         {
             settingsPanel.Visibility = Visibility.Collapsed;
         }
 
+        //以传入准心图片设置准心
         public async void setCrosshairImg(StorageFile crosshairFile)
         {
+            //缓存图片
+            StorageFolder localFolder = ApplicationData.Current.LocalFolder;
+            StorageFile imgCache = await localFolder.CreateFileAsync("imgCache.png", CreationCollisionOption.ReplaceExisting);
+            await  crosshairFile.CopyAndReplaceAsync(imgCache);
+
             if (crosshairFile == null) return;
             await Dispatcher.RunAsync(
                         Windows.UI.Core.CoreDispatcherPriority.Normal,
@@ -187,6 +194,117 @@ namespace WidgetSampleCS
                             appObject.resizeWidget(imgSize);
                         });
             
+        }
+
+        //设置预设准心，为默认绿点并创建缓存，下次启动直接读取
+        private async void presetSelected(object sender, RoutedEventArgs e)
+        {
+            MenuFlyoutItem presets = new MenuFlyoutItem();
+            presets = sender as MenuFlyoutItem;
+            switch (presets.Text)
+            {
+                case "绿圆点Green Dot":
+                    {
+                        try
+                        {
+                            StorageFile GreenDot = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/defaultCrossHair.png"));
+                            setCrosshairImg(GreenDot);
+                        }
+                        catch (Exception ex)
+                        {
+                            await Log(ex.ToString());
+                        }
+                        break;
+                    }
+                case "Gewehr 98":
+                    {
+
+                        setCrosshairImg(getCrossHair(0));
+                        break;
+                    }
+                case "Enfield 1917/M1903":
+                    {
+
+                        setCrosshairImg(getCrossHair(1));
+                        break;
+                    }
+                case "Mosin-Nagant/Russian 1895":
+                    {
+
+                        setCrosshairImg(getCrossHair(2));
+                        break;
+                    }
+                case "Type 38":
+                    {
+
+                        setCrosshairImg(getCrossHair(3));
+                        break;
+                    }
+                case "Ross MKⅢ/SMLE MKⅢ":
+                    {
+
+                        setCrosshairImg(getCrossHair(4));
+                        break;
+                    }
+                case "Lebel M1886勒贝尔":
+                    {
+
+                        setCrosshairImg(getCrossHair(5));
+                        break;
+                    }
+                case "Carcano M91卡尔卡诺":
+                    {
+
+                        setCrosshairImg(getCrossHair(6));
+                        break;
+                    }
+                case "Gewehr M95":
+                    {
+
+                        setCrosshairImg(getCrossHair(7));
+                        break;
+                    }
+                case "Russian 1895 Trench壕沟":
+                    {
+
+                        setCrosshairImg(getCrossHair(8));
+                        break;
+                    }
+                case "Martini - Henry马提尼":
+                    {
+
+                        setCrosshairImg(getCrossHair(9));
+                        break;
+                    }
+                case "Vetterli-Vitali M1870维塔利":
+                    {
+
+                        setCrosshairImg(getCrossHair(10));
+                        break;
+                    }
+
+                default:
+                    {
+                        await Log("未找到目标准心预设，使用默认");
+                        try
+                        {
+                            StorageFile GreenDot = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/defaultCrossHair.png"));
+                            setCrosshairImg(GreenDot);
+                        }
+                        catch (Exception ex)
+                        {
+                            await Log(ex.ToString());
+                        }
+                        break;
+                    }
+            }
+            
+        }
+        //TODO：根据传入参数调用dll生成对应枪械和参数的准心
+        public Windows.Storage.StorageFile getCrossHair(byte presets)
+        {
+
+            return new StorageFile();
         }
     }
 }
