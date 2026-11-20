@@ -23,18 +23,21 @@
                     <MenuFlyoutItem Text="打开本地PNG准心" Click="SelectPNG_Click" ToolTipService.ToolTip="不要使用分辨率过大（基于您的屏幕）的准心文件"></MenuFlyoutItem>
                 </MenuBarItem>
                 <MenuBarItem Title="选择预设" ToolTipService.ToolTip="选择软件自带的，带标尺准心" Background="WhiteSmoke" FontSize="14">
+                    <MenuFlyoutSubItem Text="Default">
+                        <MenuFlyoutItem Text="绿圆点Green Dot" Click="presetSelected"></MenuFlyoutItem>
+                    </MenuFlyoutSubItem>
                     <MenuFlyoutSubItem Text="Battlefield 1">
-                        <MenuFlyoutItem Text="Gewehr 98"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Enfield 1917/M1903"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Mosin-Nagant/Russian 1895"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Type 38"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Ross MKⅢ/SMLE MKⅢ"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Lebel M1886勒贝尔"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Carcano M91卡尔卡诺"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Gewehr M95"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Russian 1895 Trench壕沟"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Martini-Henry马提尼"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Vetterli-Vitali M1870维塔利"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Gewehr 98" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Enfield 1917/M1903" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Mosin-Nagant/Russian 1895" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Type 38" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Ross MKⅢ/SMLE MKⅢ" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Lebel M1886勒贝尔" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Carcano M91卡尔卡诺" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Gewehr M95" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Russian 1895 Trench壕沟" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Martini-Henry马提尼" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Vetterli-Vitali M1870维塔利" Click="presetSelected"></MenuFlyoutItem>
                     </MenuFlyoutSubItem>
                 </MenuBarItem>
             </MenuBar>
@@ -51,7 +54,7 @@
         <Button x:Name="settingsButton" Click="settingsButton_Click" Background="White" HorizontalAlignment="Right" VerticalAlignment="Top" Width="36" Height="36">
             <Image Source="/Assets/settings.png" Stretch="Uniform"> </Image>
         </Button>
-        <Grid x:Name="settingsPanel" Background="White" Visibility="Visible">
+        <Grid x:Name="settingsPanel" Background="White" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -68,7 +71,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="48" />
                         </Grid.ColumnDefinitions>
-                        <Slider x:Name="fovSlider" Minimum="0" Maximum="180" Value="90" StepFrequency="1" TickFrequency="1" SnapsTo="StepValues" AutomationProperties.Name="FOV" />
+                        <Slider x:Name="fovSlider" Minimum="0" Maximum="180" Value="55" StepFrequency="1" TickFrequency="1" SnapsTo="StepValues" AutomationProperties.Name="FOV" />
                         <TextBlock Grid.Column="1" Text="{Binding Value, ElementName=fovSlider}" VerticalAlignment="Center" HorizontalAlignment="Right" />
                     </Grid>
                     <ComboBox x:Name="resolutionSelector" Header="屏幕分辨率" SelectedIndex="2" HorizontalAlignment="Stretch">

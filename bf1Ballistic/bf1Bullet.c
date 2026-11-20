@@ -270,12 +270,17 @@ void outputImg(const scale * data) {
 
  bool fillData(scale * dataToDraw, const bulletState* bullet, unsigned short* targetX);
 
-void returnToDefault(void); 
-// gun 的编号固定对应名称，不依赖 JSON 对象成员的排列顺序。
-static bool loadGunData(unsigned short gun, double *velocity, double *resistance) {
+ void returnToDefault(void);
+
+ 
+// 从toml中加载枪械数据
+static bool loadGunData(char* gun, double *velocity,double *resistance)
+{
+  /*
   static const char *const names[] = {
     "\"g98\"", "\"springField\"", "\"Mosin\"", "\"38\"", "\"Ross\"",
-    "\"Lebel\"", "\"Carcano\"", "\"G95\"", "\"1895\"", "\"Martini\"", "\"Vitali\""
+    "\"Lebel\"", "\"Carcano\"", "\"G95\"", "\"1895\"", "\"Martini\"",
+"\"Vitali\""
   };
   if (gun > 10) return false;
   FILE *file = fopen("./gunData.json", "rb");
@@ -308,26 +313,35 @@ static bool loadGunData(unsigned short gun, double *velocity, double *resistance
   free(json);
   fclose(file);
   return valid;
+  */
+
+  // TODO
+  return true;
 }
 
-// C# P/Invoke: ushort, ushort, ushort, double, ushort; CallingConvention.Cdecl。
-// 返回值：0 完成；1 参数错误；2 枪械数据读取失败；3 数据分配失败。
-// 使用全局绘图状态，调用方应串行调用；资源和输出路径相对当前工作目录。
-__declspec(dllexport) int __cdecl main(unsigned short inputScreenHeight,
-    unsigned short inputFov, unsigned short inputZeroInDistance,
-    double inputEnlargement, unsigned short gun) {
-  if (inputScreenHeight == 0 || inputFov == 0 || inputFov >= 180
-      || !isfinite(inputEnlargement) || inputEnlargement <= 0 || gun > 10
-      || gap <= 0 || endAt < startFrom) return 1;
+// C#传参: ushort, ushort, ushort, double,[MarshalAs(UnmanagedType.LPUTF8Str)] string; 调用约定默认cdel
+// 返回值：0 完成；1 参数错误；2 枪械数据读取失败；3 数据分配失败
+// 使用全局绘图状态，调用方应串行调用；资源和输出路径相对当前工作目录
+/*__declspec(dllexport)*/ int /*__cdecl*/ main(void)//Func(unsigned short inputScreenHeight, unsigned short inputFov, unsigned short inputZeroInDistance,double inputEnlargement, char *gun)
+{
+  {
+  //检查入参合法性
+  //if (inputScreenHeight == 0 || inputFov == 0 || inputFov >= 180 || !isfinite(inputEnlargement) || inputEnlargement <= 0|| gap <= 0 || endAt < startFrom)
+  //  return 1;
+  //临时俩参
   double gunVelocity, gunDrag;
-  if (!loadGunData(gun, &gunVelocity, &gunDrag)) return 2;
-  screenHeight = inputScreenHeight;
-  fov = inputFov;
-  zeroInDistance = inputZeroInDistance;
-  enlargement = inputEnlargement;
-  vx = gunVelocity;
-  drag = gunDrag;
+  //去toml找对应字符串的风阻与弹速
+  //if (!loadGunData(gun, &gunVelocity, &gunDrag))
+  //  return 2;
+  //
+  //screenHeight = inputScreenHeight;
+  //fov = inputFov;
+  //zeroInDistance = inputZeroInDistance;
+  //enlargement = inputEnlargement;
+  //vx = gunVelocity;
+  //drag = gunDrag;
   mTime = 0;
+  }
   logWrite("已启动", 'I');
   scale *dataToDraw = malloc(sizeof(scale)*((endAt-startFrom)/gap+1));   //传给绘制函数的要绘制的弹道数据, 由起始距离和间距决定数据点个数，动态分配内存 
   if (!dataToDraw) return 3;

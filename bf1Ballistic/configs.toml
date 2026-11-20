@@ -1,0 +1,44 @@
+[guns.g98]
+drag = 0.0025
+v = 880
+
+[guns.springField]
+drag = 0.002
+v = 820
+
+[guns.Mosin]
+drag = 0.0025
+v = 820
+
+[guns.38]
+drag = 0.002
+v = 770
+
+[guns.Ross]
+drag = 0.0025
+v = 740
+
+[guns.Lebel]
+drag = 0.0025
+v = 720
+
+[guns.Carcano]
+drag = 0.0025
+v = 700
+
+[guns.G95]
+drag = 0.0025
+v = 620
+
+[guns.1895]
+drag = 0.0025
+v = 580
+
+
+[guns.Martini]
+drag = 0.0025
+v = 440
+
+[guns.Vitali]
+drag = 0.0025
+v = 400

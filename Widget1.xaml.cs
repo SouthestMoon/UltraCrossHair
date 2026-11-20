@@ -21,9 +21,20 @@ using App1;
 using Windows.UI.ViewManagement;
 using Windows.UI;
 using System.Drawing;
+using System.Runtime.InteropServices;
+using Windows.ApplicationModel;
+using System.Text.Json;
+using System.Diagnostics;
 
 // The Blank Page item template is documented at https://go.microsoft.com/fwlink/?LinkId=402352&clcid=0x409
-
+//写入json的用户设置结构体，点击返回按钮时写入
+public class userSettings
+{
+    public ushort userScreenHeight{get;set;}
+    public ushort userFov{get;set;}
+    public ushort userEnlargement{ get; set; }
+    public ushort userZeroIn{get;set; }
+}
 namespace WidgetSampleCS
 {
     /// <summary>
@@ -44,11 +55,12 @@ namespace WidgetSampleCS
             StorageFile file = await picker.PickSingleFileAsync();
             if (file != null)
             {
-                setCrosshairImg(file);
-                ///缓存图片
+                //缓存图片
                 StorageFolder localFolder = ApplicationData.Current.LocalFolder;
                 StorageFile imgCache = await localFolder.CreateFileAsync("imgCache.png", CreationCollisionOption.ReplaceExisting);
                 await file.CopyAndReplaceAsync(imgCache);
+                setCrosshairImg(file);
+                
             }
         }
 
@@ -69,7 +81,7 @@ namespace WidgetSampleCS
                             tipBar.Visibility = Visibility.Collapsed;
                             settingsButton.Visibility = Visibility.Collapsed;
                             settingsPanel.Visibility = Visibility.Collapsed;
-
+                            alertToSelect.Visibility = Visibility.Collapsed;
                         });
 
                 }
@@ -118,7 +130,7 @@ namespace WidgetSampleCS
                     + " "
                     + message
                     + "\r\n");
-            
+                Debug.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff")+ " "+ message+ "\r\n");
             
         }
 
@@ -140,8 +152,8 @@ namespace WidgetSampleCS
             }
         }
 
-        // Settings remain available when returning to the main view.
-        public int UserFov => (int)Math.Round(fovSlider.Value);
+        // 全局变量存储设备数据
+        public ushort UserFov => (ushort)Math.Round(fovSlider.Value);
         public Windows.Foundation.Size UserScreenResolution
         {
             get
@@ -154,22 +166,37 @@ namespace WidgetSampleCS
                 }
             }
         }
-        public int UserMagnification => int.Parse(((ComboBoxItem)magnificationSelector.SelectedItem).Content.ToString());
-        public int UserZeroingDistance => int.Parse(((ComboBoxItem)zeroingSelector.SelectedItem).Content.ToString());
+        public ushort UserMagnification => (ushort)int.Parse(((ComboBoxItem)magnificationSelector.SelectedItem).Content.ToString());
+        public ushort UserZeroingDistance =>(ushort) int.Parse(((ComboBoxItem)zeroingSelector.SelectedItem).Content.ToString());
 
         private void settingsButton_Click(object sender, RoutedEventArgs e)
         {
             settingsPanel.Visibility = Visibility.Visible;
         }
-
-        private void SettingsBack_Click(object sender, RoutedEventArgs e)
+        //返回前把修改过的用户设置写入json
+        private async void SettingsBack_Click(object sender, RoutedEventArgs e)
         {
+            userSettings settings =new userSettings();
+            //全局变量在上面
+            settings.userFov = UserFov;
+            settings.userZeroIn = UserZeroingDistance;
+            settings.userEnlargement=UserMagnification;
+            settings.userScreenHeight=(ushort)UserScreenResolution.Height;
+            string jsonStringToWrite = JsonSerializer.Serialize(settings);
+            try
+            {
+                StorageFolder localFolder = ApplicationData.Current.LocalFolder;
+                StorageFile jsonTowrite = await localFolder.CreateFileAsync("settings.json", CreationCollisionOption.ReplaceExisting);
+                await FileIO.WriteTextAsync(jsonTowrite, jsonStringToWrite);
+
+            }
+            catch (Exception ex){ await Log("在写入配置文件时失败" + ex.ToString()); }
             settingsPanel.Visibility = Visibility.Collapsed;
         }
 
         public async void setCrosshairImg(StorageFile crosshairFile)
         {
-            if (crosshairFile == null) return;
+            if (crosshairFile == null) return; 
             await Dispatcher.RunAsync(
                         Windows.UI.Core.CoreDispatcherPriority.Normal,
                         async () =>
@@ -188,5 +215,33 @@ namespace WidgetSampleCS
                         });
             
         }
+        public async void presetSelected(object sender, RoutedEventArgs e)
+        {
+            MenuFlyoutItem presets= sender as MenuFlyoutItem;
+            switch (presets.Text)
+            {
+                case "绿圆点Green Dot":
+                    //文件操作放进setCrossHair会闪退不知为何
+                    StorageFile greenDot = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/defaultCrossHair.png"));
+                    StorageFolder localFolder=ApplicationData.Current.LocalFolder;
+                    StorageFile imgCache = await localFolder.CreateFileAsync("imgCache.png", CreationCollisionOption.ReplaceExisting);
+                    await greenDot.CopyAndReplaceAsync(imgCache);
+                    setCrosshairImg(greenDot);
+                    break;
+                default:
+                    setCrosshairImg(await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/defaultCrossHair.png")));
+                    break;
+            }
+        }
+        //加载应用包中dll得到指针
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr LoadPackagedLibrary(string lpLibFileName, int Reserved);
+        //从dll指针找到函数指针
+        [DllImport("kernel32.dll", CharSet = CharSet.Ansi)]
+        private static extern IntPtr GetProcAddress(IntPtr hModule, string procName);
+        //对应函数的类型
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int generatePNG(ushort screenHeight, ushort Fov, ushort zeroinDistance, double enlargement, [MarshalAs(UnmanagedType.LPUTF8Str)] string gunName);//将string转为空字符结尾的utf8字符串传给c
+
     }
 }
