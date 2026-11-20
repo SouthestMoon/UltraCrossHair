@@ -106,6 +106,7 @@ namespace App1
                     catch (Exception e)
                     {
                         await Log(e.ToString());
+
                     }
                 }
                 else

@@ -132,6 +132,7 @@ namespace WidgetSampleCS
                     + "\r\n");
                 Debug.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff")+ " "+ message+ "\r\n");
             
+            
         }
 
         private async void centerScreenButton_Click(object sender, RoutedEventArgs e)
@@ -169,6 +170,7 @@ namespace WidgetSampleCS
         public ushort UserMagnification => (ushort)int.Parse(((ComboBoxItem)magnificationSelector.SelectedItem).Content.ToString());
         public ushort UserZeroingDistance =>(ushort) int.Parse(((ComboBoxItem)zeroingSelector.SelectedItem).Content.ToString());
 
+        //进设置界面
         private void settingsButton_Click(object sender, RoutedEventArgs e)
         {
             settingsPanel.Visibility = Visibility.Visible;
@@ -194,6 +196,7 @@ namespace WidgetSampleCS
             settingsPanel.Visibility = Visibility.Collapsed;
         }
 
+        //以传入准心图片设置准心
         public async void setCrosshairImg(StorageFile crosshairFile)
         {
             if (crosshairFile == null) return; 
