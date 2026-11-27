@@ -27,6 +27,40 @@ using System.Text.Json;
 using System.Diagnostics;
 
 // The Blank Page item template is documented at https://go.microsoft.com/fwlink/?LinkId=402352&clcid=0x409
+
+
+//静态类用于初始化委托
+public static class initialDllDelegate
+{
+    //加载应用包中dll得到指针
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr LoadPackagedLibrary(string lpLibFileName, int Reserved);
+    //从dll指针找到函数指针
+    [DllImport("kernel32.dll", CharSet = CharSet.Ansi)]
+    private static extern IntPtr GetProcAddress(IntPtr hModule, string procName);
+    //对应函数的类型
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate int generatePNG(ushort screenHeight, ushort Fov, ushort zeroinDistance, double enlargement, [MarshalAs(UnmanagedType.LPUTF8Str)] string gunName);//将string转为空字符结尾的utf8字符串传给c
+  
+    private static readonly IntPtr hModule;
+    public static readonly generatePNG generatePNG_Function;
+
+    //静态构造函数
+    static initialDllDelegate()
+    {
+        hModule = LoadPackagedLibrary("bf1Ballistic.dll", 0);
+
+        if (hModule == IntPtr.Zero)
+            throw new Exception("DLL 加载失败");
+
+        IntPtr funcPtr = GetProcAddress(hModule, "mainFunc");
+
+        if (funcPtr == IntPtr.Zero)
+            throw new Exception("函数获取失败");
+
+        generatePNG_Function = Marshal.GetDelegateForFunctionPointer<generatePNG>(funcPtr);
+    }
+}
 //写入json的用户设置结构体，点击返回按钮时写入
 public class userSettings
 {
@@ -171,8 +205,55 @@ namespace WidgetSampleCS
         public ushort UserZeroingDistance =>(ushort) int.Parse(((ComboBoxItem)zeroingSelector.SelectedItem).Content.ToString());
 
         //进设置界面
-        private void settingsButton_Click(object sender, RoutedEventArgs e)
+        private async void settingsButton_Click(object sender, RoutedEventArgs e)
         {
+            //读取缓存的用户设置
+            StorageFile jsonFile = null;
+            jsonFile = await ApplicationData.Current.LocalFolder.GetFileAsync("settings.json");
+            if (jsonFile != null)
+            {
+                string jsonString = await FileIO.ReadTextAsync(jsonFile);
+                userSettings cachedSettings = null;
+                cachedSettings = JsonSerializer.Deserialize<userSettings>(jsonString);
+                if (cachedSettings != null)
+                {
+                    fovSlider.Value = cachedSettings.userFov;
+                    switch (cachedSettings.userEnlargement)
+                    {
+                        case 4:
+                            magnificationSelector.SelectedIndex = 0; break;
+                        case 8:
+                            magnificationSelector.SelectedIndex = 1; break;
+                        case 10:
+                            magnificationSelector.SelectedIndex = 2; break;
+                        default:
+                            magnificationSelector.SelectedIndex = 2; break;
+                    }
+                    switch (cachedSettings.userScreenHeight)
+                    {
+                        case 2160:
+                            resolutionSelector.SelectedIndex = 0; break;
+                        case 1440:
+                            resolutionSelector.SelectedIndex = 1; break;
+                        case 1080:
+                            resolutionSelector.SelectedIndex = 2; break;
+                        default: resolutionSelector.SelectedIndex = 1; break;
+                    }
+            ;
+                    switch (cachedSettings.userZeroIn)
+                    {
+                        case 75:
+                            zeroingSelector.SelectedIndex = 0; break;
+                        case 150:
+                            zeroingSelector.SelectedIndex = 1; break;
+                        case 300:
+                            zeroingSelector.SelectedIndex = 2; break;
+                        default: zeroingSelector.SelectedIndex = 0; break;
+                    }
+            ;
+                }
+            }
+            
             settingsPanel.Visibility = Visibility.Visible;
         }
         //返回前把修改过的用户设置写入json
@@ -221,30 +302,26 @@ namespace WidgetSampleCS
         public async void presetSelected(object sender, RoutedEventArgs e)
         {
             MenuFlyoutItem presets= sender as MenuFlyoutItem;
+            //在运行目录下创建imgCache
+            StorageFolder localFolder = ApplicationData.Current.LocalFolder;
+            StorageFile imgCache = await localFolder.CreateFileAsync("imgCache.png", CreationCollisionOption.ReplaceExisting);
+
             switch (presets.Text)
             {
                 case "绿圆点Green Dot":
                     //文件操作放进setCrossHair会闪退不知为何
                     StorageFile greenDot = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/defaultCrossHair.png"));
-                    StorageFolder localFolder=ApplicationData.Current.LocalFolder;
-                    StorageFile imgCache = await localFolder.CreateFileAsync("imgCache.png", CreationCollisionOption.ReplaceExisting);
                     await greenDot.CopyAndReplaceAsync(imgCache);
                     setCrosshairImg(greenDot);
                     break;
                 default:
-                    setCrosshairImg(await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/defaultCrossHair.png")));
+                    initialDllDelegate.generatePNG_Function((ushort)UserScreenResolution.Height, UserFov, UserZeroingDistance,(double) UserMagnification, presets.Text);
+                    StorageFile crossHairImg =await localFolder.GetFileAsync("OUTPUT.png");
+                    await crossHairImg.CopyAndReplaceAsync(imgCache);
+                    setCrosshairImg(crossHairImg);
                     break;
             }
         }
-        //加载应用包中dll得到指针
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-        private static extern IntPtr LoadPackagedLibrary(string lpLibFileName, int Reserved);
-        //从dll指针找到函数指针
-        [DllImport("kernel32.dll", CharSet = CharSet.Ansi)]
-        private static extern IntPtr GetProcAddress(IntPtr hModule, string procName);
-        //对应函数的类型
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int generatePNG(ushort screenHeight, ushort Fov, ushort zeroinDistance, double enlargement, [MarshalAs(UnmanagedType.LPUTF8Str)] string gunName);//将string转为空字符结尾的utf8字符串传给c
-
+        
     }
 }

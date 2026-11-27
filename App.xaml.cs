@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Text.Json;
 using System.Threading.Tasks;
 using WidgetSampleCS;
 using Windows.ApplicationModel;
@@ -98,9 +99,10 @@ namespace App1
                     await setAsCenter();
                     try
                     {
+                        //读取缓存的准心
                         StorageFolder localFolder = ApplicationData.Current.LocalFolder;
                         widget.setCrosshairImg(await localFolder.GetFileAsync("imgCache.png"));
-
+                        
 
                     }
                     catch (Exception e)
