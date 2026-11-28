@@ -1,44 +1,44 @@
-[guns.g98]
+[Gewehr_98]
 drag = 0.0025
 v = 880
 
-[guns.springField]
+[Enfield_1917-or-M1903]
 drag = 0.002
 v = 820
 
-[guns.Mosin]
+[Mosin-Nagant-or-Russian_1895]
 drag = 0.0025
 v = 820
 
-[guns.38]
+[Type_38]
 drag = 0.002
 v = 770
 
-[guns.Ross]
+[Ross_MKIII-or-SMLE_MKIII]
 drag = 0.0025
 v = 740
 
-[guns.Lebel]
+[Lebel_M1886]
 drag = 0.0025
 v = 720
 
-[guns.Carcano]
+[Carcano_M91]
 drag = 0.0025
 v = 700
 
-[guns.G95]
+[Gewehr_M95]
 drag = 0.0025
 v = 620
 
-[guns.1895]
+[Russian_1895_Trench]
 drag = 0.0025
 v = 580
 
 
-[guns.Martini]
+[Martini-Henry]
 drag = 0.0025
 v = 440
 
-[guns.Vitali]
+[Vetterli-Vitali_M1870]
 drag = 0.0025
 v = 400

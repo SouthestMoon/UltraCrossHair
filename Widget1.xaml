@@ -27,17 +27,17 @@
                         <MenuFlyoutItem Text="绿圆点Green Dot" Click="presetSelected"></MenuFlyoutItem>
                     </MenuFlyoutSubItem>
                     <MenuFlyoutSubItem Text="Battlefield 1">
-                        <MenuFlyoutItem Text="Gewehr 98" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Enfield 1917/M1903" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Mosin-Nagant/Russian 1895" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Type 38" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Ross MKⅢ/SMLE MKⅢ" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Lebel M1886勒贝尔" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Carcano M91卡尔卡诺" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Gewehr M95" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Russian 1895 Trench壕沟" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Martini-Henry马提尼" Click="presetSelected"></MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Vetterli-Vitali M1870维塔利" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Gewehr_98" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Enfield_1917-or-M1903" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Mosin-Nagant-or-Russian_1895" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Type_38" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Ross_MKIII-or-SMLE_MKIII" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Lebel_M1886" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Carcano_M91" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Gewehr_M95" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Russian_1895_Trench" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Martini-Henry" Click="presetSelected"></MenuFlyoutItem>
+                        <MenuFlyoutItem Text="Vetterli-Vitali_M1870" Click="presetSelected"></MenuFlyoutItem>
                     </MenuFlyoutSubItem>
                 </MenuBarItem>
             </MenuBar>

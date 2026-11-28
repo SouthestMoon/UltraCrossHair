@@ -22,7 +22,7 @@
         "${file}",//代码源文件
         "log.c",//日志源文件
         "-o",//指定生成文件名
-        "${fileBasenameNoExtension}.exe",//生成文件名
+        "${fileBasenameNoExtension}.dll",//生成文件名
         "-Wall",// -w忽略警告，-Wall显示警告
         "-g",//生成调试信息供lldb使用
         "-static-libgcc",//链接gcc库
@@ -30,7 +30,7 @@
         "--target=x86_64-w64-mingw",//说明目标运行环境，win32
         "-I${workspaceFolder}",//指定头文件寻找路径
         "-std=gnu23",//c23标准
-        //"-shared"//编译出dll而非exe
+        "-shared"//编译出dll而非exe
     ],
             "options": {
                 "cwd": "${workspaceFolder}"

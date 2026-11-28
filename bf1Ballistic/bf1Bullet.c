@@ -3,12 +3,13 @@
 #define _MATH_DEFINES_DEFINED
 #include <stdio.h>
 #include <math.h>
+#include <windows.h>
 #include <stdlib.h>
 #include <string.h>
 #include "./stb_image_write.h"
 #include "./stb_truetype.h"
 #include "./log.h"
-
+#include "toml-c.h"
 
 //子弹默认参数
 #define TIME  0            
@@ -148,7 +149,7 @@ double stimulation(bulletState* bullet) {
       yAtZeroIn = bullet->y;
       //printf("yAtZeroIn: %f, AngleMax: %f, AngleMin: %f\n", yAtZeroIn, AngleMax, AngleMin);
     }
-    logWrite("归零已校准", 'I');
+    //logWrite("归零已校准", 'I');
   return  (AngleMax + AngleMin) / 2;
 }
 
@@ -162,10 +163,10 @@ void outputImg(const scale * data) {
   const int scalesNumber = (endAt - startFrom) / gap + 1;
   //分配二位数组内存
   pixel **pixels = malloc(sizeof(pixel*) * imgWidth);
-  for (short i = 0; i < imgWidth; i++) {
+  for (unsigned short i = 0; i < imgWidth; i++) {
     pixels[i] = malloc(sizeof(pixel) * imgHeight);
-    if(i==imgWidth-1)
-      pixels[i]?logWrite("像素内存分配成功", 'I'):logWrite("内存分配失败", 'E');
+    //if(i==imgWidth-1)
+    //  pixels[i]?logWrite("像素内存分配成功", 'I'):logWrite("内存分配失败", 'E');
   }
   
   // 初始化透明背景，stb_DrawLine 绘制
@@ -181,64 +182,82 @@ void outputImg(const scale * data) {
   // 字体缓冲区必须保留到所有文字绘制完成；文字高度为 14 像素。
   unsigned char *fontBuffer = nullptr;
   stbtt_fontinfo font;
-  bool fontReady = false;
   const float fontHeight = 14.0f;
   FILE *fontFile = fopen("./assets/om_thin_plain.ttf", "rb");
-  if (fontFile) {
-    if (fseek(fontFile, 0, SEEK_END) == 0) {
-      long fontSize = ftell(fontFile);
-      if (fontSize > 0 && fseek(fontFile, 0, SEEK_SET) == 0) {
-        fontBuffer = malloc((size_t)fontSize);
-        if (fontBuffer && fread(fontBuffer, 1, (size_t)fontSize, fontFile) == (size_t)fontSize) {
-          int offset = stbtt_GetFontOffsetForIndex(fontBuffer, 0);
-          fontReady = offset >= 0 && stbtt_InitFont(&font, fontBuffer, offset);
-        }
-      }
-    }
+  if (fontFile) 
+  {
+    fseek(fontFile, 0, SEEK_END);
+    long fontSize = ftell(fontFile);//哎哟我服了这gpt严谨屎山了可读性太低了
+  
+    rewind(fontFile);
+    fontBuffer = malloc((size_t)fontSize);
+    fread(fontBuffer, 1, (size_t)fontSize, fontFile);
+    if(!stbtt_InitFont(&font, fontBuffer, stbtt_GetFontOffsetForIndex(fontBuffer, 0)))
+      exit(1);
     fclose(fontFile);
   }
-  if (!fontReady) logWrite("字体加载失败，跳过百米文字", 'E');
+  //if (!fontReady) logWrite("字体加载失败，跳过百米文字", 'E');
   if (centerY + 1 < imgHeight) {
     stb_DrawLine(pixels, centerX, centerY + 1, centerX, imgHeight - 1, color);
   }
 
-  for (int i = 0; i < scalesNumber; i++) {
+  for (int i = 0; i < scalesNumber; i++) 
+  {
     int length = customScaleLength_normal;
     int height = customScaleHeight_normal;
-    if (data[i].distance % 100 == 0) {
-      length = customScaleLength_meets100;
-      height = customScaleHeight_meets100;
-    } else if (data[i].distance % 50 == 0) {
-      length = customScaleLength_meets50;
-      height = customScaleHeight_meets50;
-    }
+    if (data[i].distance % 100 == 0) 
+      {
+        length = customScaleLength_meets100;
+        height = customScaleHeight_meets100;
+      } 
+    else if (data[i].distance % 50 == 0) 
+      {
+        length = customScaleLength_meets50;
+        height = customScaleHeight_meets50;
+      }
     if (length <= 0) continue;
-    for (int row = 0; row < height; row++) {
+    for (int row = 0; row < height; row++) 
+    {
       const int scaleY = centerY + data[i].drop + row;
       stb_DrawLine(pixels, centerX + 1, scaleY, centerX + length, scaleY, color);
     }
-    if (fontReady && height > 0 && data[i].distance % 100 == 0) {
+    
+    if (height > 0 && data[i].distance % 100 == 0) 
+    {
+      
       char label[6];
       snprintf(label, sizeof(label), "%u", (unsigned int)data[i].distance);
       const float fontScale = stbtt_ScaleForPixelHeight(&font, fontHeight);
       int top = 0, bottom = 0, firstLeft = 0;
+      
       // 使用实际字形包围盒，使文字垂直居中并精确控制左侧间隔。
-      for (int digit = 0; label[digit]; digit++) {
+      for (int digit = 0; label[digit]; digit++) 
+      {
         int x0, y0, x1, y1;
         stbtt_GetCodepointBitmapBox(&font, label[digit], fontScale, fontScale, &x0, &y0, &x1, &y1);
         if (digit == 0) { firstLeft = x0; top = y0; bottom = y1; }
         else { if (y0 < top) top = y0; if (y1 > bottom) bottom = y1; }
       }
       // 标尺末端之后留出三个空白像素，第一个文字像素位于 +4。
+      
       float penX = (float)(centerX + length + 4 - firstLeft);
       const int baseline = centerY + data[i].drop + (height - (bottom - top)) / 2 - top;
-      for (int digit = 0; label[digit]; digit++) {
+      for (int digit = 0; label[digit]; digit++) 
+      {
+        
         int width, bitmapHeight, xOffset, yOffset;
+        //666下面这行vscode调试的时候不报错，编译成dll别的程序调用就报错闪退
+        if (i==scalesNumber-1) { 
+        }
         unsigned char *bitmap = stbtt_GetCodepointBitmap(&font, fontScale, fontScale,
             label[digit], &width, &bitmapHeight, &xOffset, &yOffset);
-        if (bitmap) {
-          for (int by = 0; by < bitmapHeight; by++) {
-            for (int bx = 0; bx < width; bx++) {
+        
+        if (bitmap) 
+        {
+          for (int by = 0; by < bitmapHeight; by++) 
+          {
+            for (int bx = 0; bx < width; bx++) 
+            {
               int px = (int)roundf(penX) + xOffset + bx;
               int py = baseline + yOffset + by;
               if (px < 0 || px >= imgWidth || py < 0 || py >= imgHeight) continue;
@@ -250,15 +269,20 @@ void outputImg(const scale * data) {
               dst->A = (char)(alpha + (oldAlpha * (255 - alpha) + 127) / 255);
             }
           }
+          
           stbtt_FreeBitmap(bitmap, nullptr);
+          
         }
+        
         int advance, bearing;
         stbtt_GetCodepointHMetrics(&font, label[digit], &advance, &bearing);
         penX += advance * fontScale;
         if (label[digit + 1])
           penX += stbtt_GetCodepointKernAdvance(&font, label[digit], label[digit + 1]) * fontScale;
+      
       }
     }
+    
   }
 
   free(fontBuffer);
@@ -274,9 +298,47 @@ void outputImg(const scale * data) {
 
  
 // 从toml中加载枪械数据
-static bool loadGunData(char* gun, double *velocity,double *resistance)
+bool loadGunData(char* gunName, double *velocity,double *resistance)
 {
+  FILE *tomlPtr=nullptr;
+  if(!(tomlPtr=fopen("./guns.toml", "r")))
+    return false;//文件打开失败
+  {
+    char erroBuffer[200]={0};
+    toml_table_t *rootTable=toml_parse_file(tomlPtr, erroBuffer, sizeof(erroBuffer));
+    if (!rootTable) 
+    {
+      fclose(tomlPtr);
+      return false;
+    }
+    toml_table_t*specificGun=toml_table_table(rootTable, gunName);
+    if (!specificGun) 
+    {
+      fclose(tomlPtr);
+      toml_free(rootTable);
+      return false;
+    }
+      
+    toml_value_t dragInToml=toml_table_double(specificGun, "drag");
+    toml_value_t vInToml=toml_table_double(specificGun, "v");
+    if (vInToml.ok&&dragInToml.ok) 
+    {
+      *velocity=vInToml.u.d;
+      *resistance=dragInToml.u.d;
+      fclose(tomlPtr);
+      toml_free(rootTable);
+      return true;
+    }
+    else {
+        fclose(tomlPtr);
+        toml_free(rootTable);
+        return false;
+    }
+  }
+}
+
   /*
+  gpt生成的雷霆可读性函数
   static const char *const names[] = {
     "\"g98\"", "\"springField\"", "\"Mosin\"", "\"38\"", "\"Ross\"",
     "\"Lebel\"", "\"Carcano\"", "\"G95\"", "\"1895\"", "\"Martini\"",
@@ -315,34 +377,28 @@ static bool loadGunData(char* gun, double *velocity,double *resistance)
   return valid;
   */
 
-  // TODO
-  return true;
-}
 
 // C#传参: ushort, ushort, ushort, double,[MarshalAs(UnmanagedType.LPUTF8Str)] string; 调用约定默认cdel
 // 返回值：0 完成；1 参数错误；2 枪械数据读取失败；3 数据分配失败
 // 使用全局绘图状态，调用方应串行调用；资源和输出路径相对当前工作目录
-/*__declspec(dllexport)*/ int /*__cdecl*/ main(void)//Func(unsigned short inputScreenHeight, unsigned short inputFov, unsigned short inputZeroInDistance,double inputEnlargement, char *gun)
+__declspec(dllexport) int __cdecl mainFunc(unsigned short inputScreenHeight, unsigned short inputFov, unsigned short inputZeroInDistance,double inputEnlargement, char *gun)
 {
+  
   {
-  //检查入参合法性
-  //if (inputScreenHeight == 0 || inputFov == 0 || inputFov >= 180 || !isfinite(inputEnlargement) || inputEnlargement <= 0|| gap <= 0 || endAt < startFrom)
-  //  return 1;
   //临时俩参
   double gunVelocity, gunDrag;
   //去toml找对应字符串的风阻与弹速
-  //if (!loadGunData(gun, &gunVelocity, &gunDrag))
-  //  return 2;
-  //
-  //screenHeight = inputScreenHeight;
-  //fov = inputFov;
-  //zeroInDistance = inputZeroInDistance;
-  //enlargement = inputEnlargement;
-  //vx = gunVelocity;
-  //drag = gunDrag;
+  if (!loadGunData(gun, &gunVelocity, &gunDrag))
+    return 2;
+  screenHeight = inputScreenHeight;
+  fov = inputFov;
+  zeroInDistance = inputZeroInDistance;
+  enlargement = inputEnlargement;
+  vx = gunVelocity;
+  drag = gunDrag;
   mTime = 0;
   }
-  logWrite("已启动", 'I');
+  //logWrite("已启动", 'I');
   scale *dataToDraw = malloc(sizeof(scale)*((endAt-startFrom)/gap+1));   //传给绘制函数的要绘制的弹道数据, 由起始距离和间距决定数据点个数，动态分配内存 
   if (!dataToDraw) return 3;
   bulletState bullet={x,y,vx,vy,drag,0};
@@ -456,7 +512,7 @@ char* pixelsToArray ( pixel **array2d) {
         }
     }
   //free传下来的二维数组
-  for (short i = 0; i < imgWidth; i++) 
+  for (unsigned short i = 0; i < imgWidth; i++) 
     free(array2d[i]);
   
   free(array2d);
@@ -481,6 +537,7 @@ void logWrite(const char *message, const char logLevel) {
     log_info(message);
     break;
   }
+  
 }
 
 bool stb_DrawLine(pixel **img, int x0, int y0, int x1, int y1, pixel color) {
