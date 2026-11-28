@@ -1,6 +1,12 @@
 *.xaml linguist-language=XML linguist-detectable=true
 *.cs linguist-language=C# linguist-detectable=true
 *.h linguist-language=C
+log.h linguist-vendored=true
+stb_image.h linguist-vendored=true
+stb_image_write.h linguist-vendored=true
+log.c linguist-vendored=true
+stb_truetype.h linguist-vendored=true
+toml-c.h linguist-vendored=true
 ###############################################################################
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
