@@ -183,7 +183,7 @@ void outputImg(const scale * data) {
   unsigned char *fontBuffer = nullptr;
   stbtt_fontinfo font;
   const float fontHeight = 14.0f;
-  FILE *fontFile = fopen("./assets/om_thin_plain.ttf", "rb");
+  FILE *fontFile = fopen("./om_thin_plain.ttf", "rb");
   if (fontFile) 
   {
     fseek(fontFile, 0, SEEK_END);

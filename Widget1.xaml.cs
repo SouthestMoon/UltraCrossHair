@@ -1,14 +1,24 @@
-﻿using Microsoft.Gaming.XboxGameBar;
+﻿using App1;
+using Microsoft.Gaming.XboxGameBar;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.ServiceModel.Channels;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Windows.ApplicationModel;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
+using Windows.Foundation.Diagnostics;
 using Windows.Storage;
 using Windows.Storage.Pickers;
+using Windows.UI;
+using Windows.UI.ViewManagement;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
@@ -17,14 +27,6 @@ using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Imaging;
 using Windows.UI.Xaml.Navigation;
-using App1;
-using Windows.UI.ViewManagement;
-using Windows.UI;
-using System.Drawing;
-using System.Runtime.InteropServices;
-using Windows.ApplicationModel;
-using System.Text.Json;
-using System.Diagnostics;
 
 // The Blank Page item template is documented at https://go.microsoft.com/fwlink/?LinkId=402352&clcid=0x409
 
@@ -38,6 +40,9 @@ public static class initialDllDelegate
     //从dll指针找到函数指针
     [DllImport("kernel32.dll", CharSet = CharSet.Ansi)]
     private static extern IntPtr GetProcAddress(IntPtr hModule, string procName);
+    //更改当前工作目录
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool SetCurrentDirectory(string lpPathName);
     //对应函数的类型
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate int generatePNG(ushort screenHeight, ushort Fov, ushort zeroinDistance, double enlargement, [MarshalAs(UnmanagedType.LPUTF8Str)] string gunName);//将string转为空字符结尾的utf8字符串传给c
@@ -48,17 +53,31 @@ public static class initialDllDelegate
     //静态构造函数
     static initialDllDelegate()
     {
-        hModule = LoadPackagedLibrary("bf1Ballistic.dll", 0);
+        try
+        {
+            SetCurrentDirectory(ApplicationData.Current.LocalFolder.Path);
+            hModule = LoadPackagedLibrary("bf1Bullet.dll", 0);
 
-        if (hModule == IntPtr.Zero)
-            throw new Exception("DLL 加载失败");
+            if (hModule == IntPtr.Zero)
+            {
+                Debug.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff") + " " + "DLL 加载失败" + "\r\n");
+                throw new Exception("DLL 加载失败");
+            }
 
-        IntPtr funcPtr = GetProcAddress(hModule, "mainFunc");
+            IntPtr funcPtr = GetProcAddress(hModule, "mainFunc");
 
-        if (funcPtr == IntPtr.Zero)
-            throw new Exception("函数获取失败");
+            if (funcPtr == IntPtr.Zero)
+            {
+                Debug.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff") + " " + "函数获取失败" + "\r\n");
+                throw new Exception("函数获取失败");
+            }
 
-        generatePNG_Function = Marshal.GetDelegateForFunctionPointer<generatePNG>(funcPtr);
+            generatePNG_Function = Marshal.GetDelegateForFunctionPointer<generatePNG>(funcPtr);
+        }
+        catch (Exception e)
+        {
+            Debug.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff") + " " + e + "\r\n");
+        }
     }
 }
 //写入json的用户设置结构体，点击返回按钮时写入
@@ -148,7 +167,7 @@ namespace WidgetSampleCS
             }
             
         }
-        private async Task Log(string message)
+        public async Task Log(string message)
         {
                 StorageFolder folder =
                     ApplicationData.Current.LocalFolder;
@@ -207,54 +226,55 @@ namespace WidgetSampleCS
         //进设置界面
         private async void settingsButton_Click(object sender, RoutedEventArgs e)
         {
-            //读取缓存的用户设置
-            StorageFile jsonFile = null;
-            jsonFile = await ApplicationData.Current.LocalFolder.GetFileAsync("settings.json");
-            if (jsonFile != null)
-            {
-                string jsonString = await FileIO.ReadTextAsync(jsonFile);
-                userSettings cachedSettings = null;
-                cachedSettings = JsonSerializer.Deserialize<userSettings>(jsonString);
-                if (cachedSettings != null)
+                //读取缓存的用户设置
+                StorageFile jsonFile = null;
+                if (await ApplicationData.Current.LocalFolder.TryGetItemAsync("settings.json")!=null)
                 {
-                    fovSlider.Value = cachedSettings.userFov;
-                    switch (cachedSettings.userEnlargement)
+                    jsonFile = await ApplicationData.Current.LocalFolder.GetFileAsync("settings.json");
+                    string jsonString = await FileIO.ReadTextAsync(jsonFile);
+                    userSettings cachedSettings = null;
+                    cachedSettings = JsonSerializer.Deserialize<userSettings>(jsonString);
+                    if (cachedSettings != null)
                     {
-                        case 4:
-                            magnificationSelector.SelectedIndex = 0; break;
-                        case 8:
-                            magnificationSelector.SelectedIndex = 1; break;
-                        case 10:
-                            magnificationSelector.SelectedIndex = 2; break;
-                        default:
-                            magnificationSelector.SelectedIndex = 2; break;
+                        fovSlider.Value = cachedSettings.userFov;
+                        switch (cachedSettings.userEnlargement)
+                        {
+                            case 4:
+                                magnificationSelector.SelectedIndex = 0; break;
+                            case 8:
+                                magnificationSelector.SelectedIndex = 1; break;
+                            case 10:
+                                magnificationSelector.SelectedIndex = 2; break;
+                            default:
+                                magnificationSelector.SelectedIndex = 2; break;
+                        }
+                        switch (cachedSettings.userScreenHeight)
+                        {
+                            case 2160:
+                                resolutionSelector.SelectedIndex = 0; break;
+                            case 1440:
+                                resolutionSelector.SelectedIndex = 1; break;
+                            case 1080:
+                                resolutionSelector.SelectedIndex = 2; break;
+                            default: resolutionSelector.SelectedIndex = 1; break;
+                        }
+                ;
+                        switch (cachedSettings.userZeroIn)
+                        {
+                            case 75:
+                                zeroingSelector.SelectedIndex = 0; break;
+                            case 150:
+                                zeroingSelector.SelectedIndex = 1; break;
+                            case 300:
+                                zeroingSelector.SelectedIndex = 2; break;
+                            default: zeroingSelector.SelectedIndex = 0; break;
+                        }
+                ;
                     }
-                    switch (cachedSettings.userScreenHeight)
-                    {
-                        case 2160:
-                            resolutionSelector.SelectedIndex = 0; break;
-                        case 1440:
-                            resolutionSelector.SelectedIndex = 1; break;
-                        case 1080:
-                            resolutionSelector.SelectedIndex = 2; break;
-                        default: resolutionSelector.SelectedIndex = 1; break;
-                    }
-            ;
-                    switch (cachedSettings.userZeroIn)
-                    {
-                        case 75:
-                            zeroingSelector.SelectedIndex = 0; break;
-                        case 150:
-                            zeroingSelector.SelectedIndex = 1; break;
-                        case 300:
-                            zeroingSelector.SelectedIndex = 2; break;
-                        default: zeroingSelector.SelectedIndex = 0; break;
-                    }
-            ;
                 }
-            }
-            
-            settingsPanel.Visibility = Visibility.Visible;
+
+                settingsPanel.Visibility = Visibility.Visible;
+           
         }
         //返回前把修改过的用户设置写入json
         private async void SettingsBack_Click(object sender, RoutedEventArgs e)
@@ -315,10 +335,14 @@ namespace WidgetSampleCS
                     setCrosshairImg(greenDot);
                     break;
                 default:
-                    initialDllDelegate.generatePNG_Function((ushort)UserScreenResolution.Height, UserFov, UserZeroingDistance,(double) UserMagnification, presets.Text);
-                    StorageFile crossHairImg =await localFolder.GetFileAsync("OUTPUT.png");
-                    await crossHairImg.CopyAndReplaceAsync(imgCache);
-                    setCrosshairImg(crossHairImg);
+                    if (initialDllDelegate.generatePNG_Function((ushort)UserScreenResolution.Height, UserFov, UserZeroingDistance, (double)UserMagnification, presets.Text) == 0)
+                    {
+                        StorageFile crossHairImg = await localFolder.GetFileAsync("OUTPUT.png");
+                        await crossHairImg.CopyAndReplaceAsync(imgCache);
+                        setCrosshairImg(crossHairImg);
+                    }
+                    else
+                        await Log("生成图片失败");
                     break;
             }
         }

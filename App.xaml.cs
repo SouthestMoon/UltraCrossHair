@@ -97,19 +97,26 @@ namespace App1
                     widget = rootFrame.Content as Widget1;
                     widgetObject.GameBarDisplayModeChanged += isOnBackgroundOrNOT;
                     await setAsCenter();
+                    StorageFolder localFolder = ApplicationData.Current.LocalFolder;
                     try
                     {
                         //读取缓存的准心
-                        StorageFolder localFolder = ApplicationData.Current.LocalFolder;
+
                         widget.setCrosshairImg(await localFolder.GetFileAsync("imgCache.png"));
-                        
 
                     }
-                    catch (Exception e)
+                    catch (Exception e) {
+                        await Log(e.ToString()); }
+                    try
                     {
-                        await Log(e.ToString());
-
+                        StorageFile localTomlFile = await localFolder.CreateFileAsync("guns.toml", CreationCollisionOption.ReplaceExisting);
+                        StorageFile localTTF = await localFolder.CreateFileAsync("om_thin_plain.ttf", CreationCollisionOption.ReplaceExisting);
+                        StorageFile packageTomlFile = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/guns.toml"));
+                        StorageFile packageTTF = await StorageFile.GetFileFromApplicationUriAsync(new Uri("ms-appx:///Assets/om_thin_plain.ttf"));
+                        await packageTomlFile.CopyAndReplaceAsync(localTomlFile);
+                        await packageTTF.CopyAndReplaceAsync(localTTF);
                     }
+                    catch(Exception e) {  await Log(e.ToString()); }
                 }
                 else
                 {
