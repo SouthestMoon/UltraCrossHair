@@ -9,14 +9,14 @@
   IgnorableNamespaces="uap uap3 mp uap18">
 
   <Identity
-    Name="92296772-7632-48c9-b4b2-f263afa1e76e"
-    Publisher="CN=SouthestMoon"
-    Version="1.0.1.0" />
+    Name="SouthestMoon.UltraCrosshair"
+    Publisher="CN=2970FDF9-0796-4B33-BA38-007768B70A9C"
+    Version="1.0.5.0" />
 
-  <mp:PhoneIdentity PhoneProductId="92296772-7632-48c9-b4b2-f263afa1e76e" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
+  <mp:PhoneIdentity PhoneProductId="316416f0-3bac-46e6-a01f-0c4968e4f7d1" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>UltraCrossHair</DisplayName>
+    <DisplayName>UltraCrosshair</DisplayName>
     <PublisherDisplayName>SouthestMoon</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -34,7 +34,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="App1.App">
       <uap:VisualElements
-        DisplayName="UltraCrossHair"
+        DisplayName="UltraCrosshair"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"
         Description="A screen crosshair overlay for Xbox Game Bar Widgets with Battlefield 1 reticle support currently."
