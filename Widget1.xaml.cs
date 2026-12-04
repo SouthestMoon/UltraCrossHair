@@ -117,7 +117,7 @@ namespace WidgetSampleCS
             }
         }
 
-        public async void hideOrShow(bool whetherToShow)
+        public async void showOrHide(bool whetherToShow)
         {
             if (!whetherToShow)
             {
@@ -345,6 +345,42 @@ namespace WidgetSampleCS
                         await Log("生成图片失败");
                     break;
             }
+        }
+
+        public async void hideTipSteps(ushort whichToHide)
+        {
+            try
+            {
+                if (whichToHide > 0 && whichToHide < 4)
+                {
+                    
+                    await Dispatcher.RunAsync(
+                               Windows.UI.Core.CoreDispatcherPriority.Normal,
+                               () =>
+                               {
+                                   StackPanel specificStep = FindName($"step{whichToHide}") as StackPanel;
+                                   StackPanel afterSpecificStep;
+                                   specificStep.Visibility = Visibility.Collapsed;
+                                   if (whichToHide < 3)
+                                   {
+                                       afterSpecificStep = FindName($"step{whichToHide + 1}") as StackPanel;
+                                       afterSpecificStep.Visibility = Visibility.Visible;
+                                   }
+
+                               });
+                }
+                else
+                    await Dispatcher.RunAsync(
+                               Windows.UI.Core.CoreDispatcherPriority.Normal,
+                               () =>
+                               {
+                                   step1.Visibility = Visibility.Visible;
+                                   step2.Visibility = Visibility.Collapsed;
+                                   step3.Visibility = Visibility.Collapsed;
+
+                               });
+            }
+            catch (Exception ex) {Log(ex.ToString());}
         }
         
     }

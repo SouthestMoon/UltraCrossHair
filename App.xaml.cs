@@ -1,6 +1,7 @@
 ﻿using Microsoft.Gaming.XboxGameBar;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
@@ -96,6 +97,12 @@ namespace App1
                     ///监听事件以在小组件转向后台时隐藏所有无关组件
                     widget = rootFrame.Content as Widget1;
                     widgetObject.GameBarDisplayModeChanged += isOnBackgroundOrNOT;
+                    widgetObject.GameBarDisplayModeChanged += pinnedOrNot;
+                    //在开启点击穿透时隐藏step1
+                    if (widgetObject.ClickThroughEnabled)
+                        widget.hideTipSteps(1);
+                    widgetObject.ClickThroughEnabledChanged += clickthroughEnabledOrNot;
+
                     await setAsCenter();
                     StorageFolder localFolder = ApplicationData.Current.LocalFolder;
                     try
@@ -209,9 +216,9 @@ namespace App1
                 sender.ClickThroughEnabled == true)
             {
                 
-                widget.hideOrShow(false);
+                widget.showOrHide(false);
             }
-            else widget.hideOrShow(true);
+            else widget.showOrHide(true);
         }
         public async Task setAsCenter()
         {
@@ -240,6 +247,17 @@ namespace App1
             
            
         }
-
+        private void clickthroughEnabledOrNot(XboxGameBarWidget sender, object args)
+        {
+            if(sender.ClickThroughEnabled==true)
+                widget.hideTipSteps(1);
+            else
+                widget.hideTipSteps(0);
+        }
+        private void pinnedOrNot(XboxGameBarWidget sender, object args)
+        {
+            if (sender.Pinned == true)
+                widget.hideTipSteps(2);
+        }
     }
 }

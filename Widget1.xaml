@@ -44,10 +44,19 @@
             <Button x:Name="centerScreenButton" Content="准心回中" Click="centerScreenButton_Click" Background="WhiteSmoke" Height="40"></Button>
             <StackPanel Orientation="Horizontal" x:Name="tipBar">
                 <TextBlock x:Name="tips" Text="如何使用How to use:" TextWrapping="Wrap" FontSize="18" VerticalAlignment="Center" TextAlignment="Center" HorizontalTextAlignment="Left" Height="40" LineHeight="40" LineStackingStrategy="BaselineToBaseline" Margin="0,4,0,0"></TextBlock>
-                <StackPanel x:Name="steps" Orientation="Horizontal">
-                    <TextBlock x:Name="step" Text=" 1.禁用顶部的的单击浏览Disable this on top" TextWrapping="Wrap" FontSize="18" VerticalAlignment="Center" TextAlignment="Center" HorizontalTextAlignment="Left" Height="40" LineHeight="40" LineStackingStrategy="BaselineToBaseline" Margin="0,4,0,0"></TextBlock>
-                    <Image x:Name="stepImg" Source="/Assets/disableClickFinal.png" Stretch="None"></Image>
-                </StackPanel>
+                <Grid Name="steps">
+                    <StackPanel x:Name="step1" Orientation="Horizontal" Visibility="Visible">
+                        <TextBlock x:Name="step1Text" Text=" 1.禁用顶部的的单击浏览Disable this on top" TextWrapping="Wrap" FontSize="18" VerticalAlignment="Center" TextAlignment="Center" HorizontalTextAlignment="Left" Height="40" LineHeight="40" LineStackingStrategy="BaselineToBaseline" Margin="0,4,0,0"></TextBlock>
+                        <Image x:Name="step1Img" Source="/Assets/disableClickFinal.png" Stretch="None"></Image>
+                    </StackPanel>
+                    <StackPanel x:Name="step2" Orientation="Horizontal" Visibility="Collapsed">
+                        <TextBlock x:Name="step2Text" Text="2.选择准心后点击右上角图钉固定本窗口Pin this window on top right after u choose crosshair" TextWrapping="Wrap" FontSize="18" VerticalAlignment="Center" TextAlignment="Center" HorizontalTextAlignment="Left" Height="40" LineHeight="40" LineStackingStrategy="BaselineToBaseline" Margin="0,4,0,0"></TextBlock>
+                        <Image x:Name="step2Img" Source="/Assets/Pin.png" Stretch="None"></Image>
+                    </StackPanel>
+                    <StackPanel x:Name="step3" Orientation="Horizontal" Visibility="Collapsed">
+                        <TextBlock x:Name="step3Text" Text="3.回到游戏即可,关闭准心只需右上角取消固定Now u can return to the game, unpin this window to hide crosshair if u want" TextWrapping="Wrap" FontSize="18" VerticalAlignment="Center" TextAlignment="Center" HorizontalTextAlignment="Left" Height="40" LineHeight="40" LineStackingStrategy="BaselineToBaseline" Margin="0,4,0,0"></TextBlock>
+                    </StackPanel>
+                </Grid>
             </StackPanel>
             
         </StackPanel>
@@ -65,7 +74,7 @@
             </Grid>
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="20,8,20,20" MaxWidth="420" HorizontalAlignment="Center" Spacing="12">
-                    <TextBlock Text="FOV（0–180，整数）" />
+                    <TextBlock Text="FOV（可于游戏设置中查到）" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -74,22 +83,23 @@
                         <Slider x:Name="fovSlider" Minimum="0" Maximum="180" Value="55" StepFrequency="1" TickFrequency="1" SnapsTo="StepValues" AutomationProperties.Name="FOV" />
                         <TextBlock Grid.Column="1" Text="{Binding Value, ElementName=fovSlider}" VerticalAlignment="Center" HorizontalAlignment="Right" />
                     </Grid>
-                    <ComboBox x:Name="resolutionSelector" Header="屏幕分辨率" SelectedIndex="1" HorizontalAlignment="Stretch">
+                    <ComboBox x:Name="resolutionSelector" Header="屏幕分辨率ScreenResolution" SelectedIndex="1" HorizontalAlignment="Stretch">
                         <ComboBoxItem Content="3840×2160" />
                         <ComboBoxItem Content="2560×1440" />
                         <ComboBoxItem Content="1920×1080" />
                     </ComboBox>
-                    <ComboBox x:Name="magnificationSelector" Header="准镜倍率" SelectedIndex="2" HorizontalAlignment="Stretch">
+                    <ComboBox x:Name="magnificationSelector" Header="准镜倍率ScopeEnlargement" SelectedIndex="2" HorizontalAlignment="Stretch">
                         <ComboBoxItem Content="4" />
                         <ComboBoxItem Content="8" />
                         <ComboBoxItem Content="10" />
                     </ComboBox>
-                    <ComboBox x:Name="zeroingSelector" Header="归零距离" SelectedIndex="0" HorizontalAlignment="Stretch">
+                    <ComboBox x:Name="zeroingSelector" Header="归零距离ZeroInDistance" SelectedIndex="0" HorizontalAlignment="Stretch">
                         <ComboBoxItem Content="75" />
                         <ComboBoxItem Content="150" />
                         <ComboBoxItem Content="300" />
                     </ComboBox>
-                    <Button x:Name="resetProgramButton" Content="重置程序" Margin="0,12,0,0" HorizontalAlignment="Stretch" />
+                    <Button x:Name="resetProgramButton" Content="重置程序Reset" Margin="0,12,0,0" HorizontalAlignment="Stretch" />
+                    <TextBlock HorizontalAlignment="Center" >上面是有关战地一准心的设置<LineBreak/>使用下坠标尺前请务必调整到位。<LineBreak/> Settings above are about bf1 rifles<LineBreak/> make sure that they are all croccet before use</TextBlock>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
